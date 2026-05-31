@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isaiah 66 Trainer — Verses 1–10</title>
+<style>
+:root{
+  --bg:#f7f7f5;--card:#fff;--phrase:#eef3ff;--phrase-hover:#dfe9ff;--active:#ffeb7a;--text:#1f1f1f;
+}
+*{box-sizing:border-box}
+body{
+  font-family:"SBL Hebrew","Times New Roman",serif;
+  background:var(--bg);color:var(--text);
+  max-width:1300px;margin:auto;padding:20px;
+}
+h1{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:28px;margin:0 0 12px}
+.topbar{
+  position:sticky;top:0;background:var(--card);
+  border:1px solid #ddd;border-radius:12px;padding:12px;
+  z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.08);
+  direction:ltr;text-align:left;margin-bottom:12px;
+}
+audio{width:100%;max-width:900px}
+.hint{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  direction:ltr;text-align:left;font-size:14px;background:#fffbe6;
+  border:1px solid #e5d78a;padding:10px;border-radius:10px;margin:12px 0;
+}
+.verse{
+  background:var(--card);margin:16px 0;padding:14px;
+  border-radius:14px;border:1px solid #ddd;
+}
+.verse-header{
+  direction:ltr;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-weight:700;margin-bottom:8px;font-size:17px;
+}
+.phrase{
+  display:inline-block;font-size:34px;line-height:1.8;
+  padding:5px 9px;margin:4px;border-radius:8px;
+  background:var(--phrase);cursor:pointer;
+}
+.phrase:hover{background:var(--phrase-hover)}
+.phrase.active{background:var(--active)}
+.phrase small{
+  display:block;direction:ltr;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:11px;opacity:.65;text-align:left;
+}
+.error{
+  direction:ltr;text-align:left;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:#ffecec;border:1px solid #f0a0a0;padding:12px;border-radius:10px;
+}
+@media (max-width: 700px){
+  body{padding:10px}
+  h1{font-size:22px}
+  .topbar{padding:10px;border-radius:10px}
+  .verse{padding:10px;margin:12px 0}
+  .phrase{
+    font-size:27px;
+    line-height:1.75;
+    padding:5px 7px;
+    margin:3px 2px;
+  }
+  .phrase small{font-size:10px}
+}
+@media (max-width: 420px){
+  .phrase{font-size:24px}
+}
+</style>
+</head>
+<body>
+<h1>ישעיהו ס״ו — Trainer, Verses 1–10</h1>
+
+<div class="topbar">
+  <div><strong>Current audio</strong></div>
+  <audio id="player" controls preload="metadata"></audio>
+</div>
+
+<div class="hint">
+  This version removes review badges. Timing data is loaded from <code>timing-data.js</code> with cache-busting.
+  If you edit timings, save the file and reload the page.
+</div>
+
+<div id="app"></div>
+
+<script>
+const app=document.getElementById("app");
+const player=document.getElementById("player");
+let stopTime=null, activePhrase=null;
+
+function clearActive(){
+  if(activePhrase) activePhrase.classList.remove("active");
+  activePhrase=null;
+}
+
+function playPhrase(section, phrase, el){
+  if(!section.audio){alert("No audio file configured.");return;}
+  if(player.getAttribute("src")!==section.audio){
+    player.src=section.audio;
+    player.load();
+  }
+  clearActive();
+  activePhrase=el;
+  activePhrase.classList.add("active");
+  stopTime=Number(phrase.end);
+  player.currentTime=Number(phrase.start);
+  player.play().catch(err=>{
+    console.error(err);
+    alert("Could not play audio. Make sure the audio folder stays next to index.html.");
+  });
+}
+
+player.addEventListener("timeupdate",()=>{
+  if(stopTime!==null && player.currentTime>=stopTime){
+    player.pause();
+    stopTime=null;
+  }
+});
+player.addEventListener("pause",()=>{if(stopTime===null) clearActive();});
+
+function render(){
+  if(!window.TIMING_DATA){
+    app.innerHTML='<div class="error"><strong>Could not load timing-data.js.</strong><br>Make sure timing-data.js is in the same folder as index.html and contains valid JavaScript.</div>';
+    return;
+  }
+  app.innerHTML="";
+  window.TIMING_DATA.forEach(section=>{
+    const box=document.createElement("section");
+    box.className="verse";
+
+    const header=document.createElement("div");
+    header.className="verse-header";
+    header.textContent=section.verse;
+    box.appendChild(header);
+
+    const line=document.createElement("div");
+    section.phrases.forEach(phrase=>{
+      const span=document.createElement("span");
+      span.className="phrase";
+      span.innerHTML=`${phrase.text}<small>${Number(phrase.start).toFixed(2)}–${Number(phrase.end).toFixed(2)}s</small>`;
+      span.addEventListener("click",()=>playPhrase(section,phrase,span));
+      line.appendChild(span);
+    });
+    box.appendChild(line);
+    app.appendChild(box);
+  });
+}
+
+function loadTimingData(){
+  const s=document.createElement("script");
+  s.src="timing-data.js?v="+Date.now();
+  s.onload=render;
+  s.onerror=()=>render();
+  document.head.appendChild(s);
+}
+loadTimingData();
+</script>
+</body>
+</html>
